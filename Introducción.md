@@ -1,0 +1,109 @@
+<div align="center">
+
+# Continuum
+
+**Protocolo y herramientas de memoria persistente para equipos que trabajan con múltiples asistentes de IA sobre el mismo repositorio Git.**
+
+[![Version](https://img.shields.io/badge/version-v1.4.1-blue.svg)](CHANGELOG.md)
+[![continuum doctor](https://github.com/mikeroguez/continuum/actions/workflows/continuum-doctor.yml/badge.svg?branch=main)](https://github.com/mikeroguez/continuum/actions/workflows/continuum-doctor.yml)
+[![tests](https://github.com/mikeroguez/continuum/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/mikeroguez/continuum/actions/workflows/tests.yml)
+[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green.svg)](LICENSE)
+
+[Read in English](README.en.md) · [Política de Idiomas](docs/LANGUAGE_POLICY.md) · [Manual para Personas](template/docs/como-usar-continuum.md) · [Guía para Agentes](template/docs/guia-para-agentes.md)
+
+---
+
+</div>
+
+## ¿Qué es Continuum?
+
+**Continuum** es una infraestructura ligera basada en Git para **persistir el contexto vivo de un proyecto de software directamente en el repositorio**, eliminando la dependencia del historial volátil del chat con asistentes de IA.
+
+```mermaid
+flowchart LR
+    A[Desarrollador] -->|Sesión 1| B(Claude Code)
+    B -->|Persiste en| C[(Memoria Git / .ai)]
+    C -->|Carga contexto| D(Codex / Gemini / Copilot)
+    D -->|Sesión 2| E[Continuidad de Proyecto]
+```
+
+### Principios Clave
+
+- **Interoperabilidad Universal**: Compatible con la convención [`AGENTS.md`](https://agents.md) y adaptadores nativos para **Claude Code, Codex, Gemini CLI y GitHub Copilot** (VS Code, Copilot Coding Agent, GitHub.com).
+- **Continuidad sin Pérdidas**: Las sesiones se interrumpen por límite de tokens o cambio de proveedor sin perder el avance ni las decisiones.
+- **Colaboración Multi-Agente**: Desarrolladores y asistentes trabajan en paralelo sobre el mismo repositorio sin sobrescribir ni pisar código.
+- **Optimización de Contexto**: El arranque de cualquier sesión consume solo **~2.5k tokens** fijos frente a historiales inflados de chat.
+
+---
+
+## Inicio Rápido
+
+> [!NOTE]
+> **Distribución recomendada vía `git subtree`:**
+> Se incorpora como plantilla base utilizando `git subtree` para mantener el proyecto limpio y sincronizable de forma permanente.
+
+### 1. Instalar en un proyecto existente
+
+```bash
+# Agregar el remoto de Continuum (una sola vez)
+git remote add continuum https://github.com/mikeroguez/continuum.git
+
+# Montar la plantilla en la raíz usando la rama export
+git subtree add --prefix=. continuum export --squash -m "chore: instala Continuum v1.4.0"
+```
+
+### 2. Configurar e Inicializar
+
+```bash
+# Configurar los datos del proyecto en .ai/config.json
+$EDITOR .ai/config.json
+
+# Instalar githooks locales y verificar estado
+tools/continuum install-hooks
+tools/continuum doctor
+```
+
+---
+
+## Piezas Principales del Protocolo
+
+| Componente | Ruta | Propósito | Cuándo se lee |
+| :--- | :--- | :--- | :--- |
+| **Protocolo Canónico** | [`AI_COLLABORATION.md`](AI_COLLABORATION.md) | Reglas operativas únicas y obligatorias | En el arranque de cada sesión |
+| **Continuidad Inmediata** | [`.ai/HANDOFF.md`](.ai/HANDOFF.md) | Resumen del último estado, pruebas y siguientes pasos | Al iniciar/retomar trabajo |
+| **Índice de Memoria** | [`.ai/state/estado-dev.md`](.ai/state/estado-dev.md) | Mapa ligero de memoria del proyecto (<80 tokens) | Al arrancar |
+| **Temas Específicos** | `.ai/state/topics/` | Desglose modular (arquitectura, decisiones, pendientes) | Bajo demanda |
+| **Motor CLI** | [`tools/continuum`](tools/continuum) | Diagnóstico, tareas, sincronización y métricas | Vía terminal |
+
+---
+
+## Referencia del CLI (`tools/continuum`)
+
+### Diagnóstico y Sesión
+```bash
+tools/continuum                        # doctor: Diagnóstico completo del estado del proyecto
+tools/continuum session start          # Inicio de sesión: lee handoff, tareas y sugiere contexto
+tools/continuum session end --auto     # Cierre de sesión asistido con validación de calidad
+tools/continuum status                 # Estado compacto y siguiente acción recomendada
+```
+
+### Gestión de Tareas (`task`)
+```bash
+tools/continuum task start <slug> --size small|medium|large   # Crear tarea acotada
+tools/continuum task claim <slug> <responsable>              # Declarar ownership
+tools/continuum task close <slug>                           # Cerrar y archivar tarea
+```
+
+### Sincronización y Actualizaciones (`sync`)
+```bash
+tools/continuum sync --apply           # Sincronizar plantilla con el repositorio remoto
+tools/continuum install-hooks          # Instalar pre-commit githook local
+```
+
+---
+
+## Seguridad e Integridad en Git
+
+> [!IMPORTANT]
+> **Sin contaminación del historial:**
+> Al usar `--squash`, `git subtree` añade **únicamente 1 commit** al historial del proyecto destino. Ningún historial extenso ni commits individuales de Continuum se mezclan en el árbol principal.

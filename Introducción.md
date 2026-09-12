@@ -1,20 +1,3 @@
-<div align="center">
-
-# Continuum
-
-**Protocolo y herramientas de memoria persistente para equipos que trabajan con múltiples asistentes de IA sobre el mismo repositorio Git.**
-
-[![Version](https://img.shields.io/badge/version-v1.4.1-blue.svg)](CHANGELOG.md)
-[![continuum doctor](https://github.com/mikeroguez/continuum/actions/workflows/continuum-doctor.yml/badge.svg?branch=main)](https://github.com/mikeroguez/continuum/actions/workflows/continuum-doctor.yml)
-[![tests](https://github.com/mikeroguez/continuum/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/mikeroguez/continuum/actions/workflows/tests.yml)
-[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green.svg)](LICENSE)
-
-[Read in English](README.en.md) · [Política de Idiomas](docs/LANGUAGE_POLICY.md) · [Manual para Personas](template/docs/como-usar-continuum.md) · [Guía para Agentes](template/docs/guia-para-agentes.md)
-
----
-
-</div>
-
 ## ¿Qué es Continuum?
 
 **Continuum** es una infraestructura ligera basada en Git para **persistir el contexto vivo de un proyecto de software directamente en el repositorio**, eliminando la dependencia del historial volátil del chat con asistentes de IA.
